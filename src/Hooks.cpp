@@ -87,8 +87,11 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     auto res     = translateDeathMessage(originl, a1, a2, this);
     return res;
 }
-//
-/*LL_AUTO_TYPE_INSTANCE_HOOK(
+
+/*NO NEED
+ *They inherited from ActorDamageSource
+ *
+ *LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorDamageByActorHook,
     HookPriority::Lowest,
     ActorDamageByActorSource,

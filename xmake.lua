@@ -7,16 +7,34 @@ if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
-add_requires("levilamina 26.10.5",{configs = {target_type = "server"}})
+add_requires("levilamina 26.20.0",{configs = {target_type = "server"}})
 add_requires("levibuildscript")
-add_requires("gmlib 26.10.0")
-add_requires("modapi 26.10.0")
+add_requires("gmlib 26.20.0")
+add_requires("modapi 26.20.0")
 
 target("DeathMessages") -- Change this to your mod name.
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker")
     add_cxflags( "/EHa", "/utf-8", "/W4", "/w44265", "/w44289", "/w44296", "/w45263", "/w44738", "/w45204")
-    add_defines("NOMINMAX", "UNICODE")
+    add_cxflags(
+        "/EHs",
+        "-Wno-microsoft-cast",
+        "-Wno-invalid-offsetof",
+        "-Wno-c++2b-extensions",
+        "-Wno-microsoft-include",
+        "-Wno-overloaded-virtual",
+        "-Wno-ignored-qualifiers",
+        "-Wno-missing-field-initializers",
+        "-Wno-potentially-evaluated-expression",
+        "-Wno-pragma-system-header-outside-header",
+        {tools = {"clang_cl"}}
+    )
+    add_defines(
+        "NOMINMAX",
+        "UNICODE",
+        "_HAS_CXX23=1"
+    )
+    set_toolchains("clang-cl")
     add_packages("levilamina","gmlib","modapi")
     set_exceptions("none") -- To avoid conflicts with /EHa.
     set_kind("shared")
