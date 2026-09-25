@@ -4,6 +4,7 @@
 #include "ll/api/memory/Hook.h"
 #include "ll/api/chrono/GameChrono.h"
 #include "ll/api/thread/ThreadPoolExecutor.h"
+#include "mc/world/level/ILevel.h"
 
 #include "mc/world/actor/Mob.h"
 #include "mc/world/actor/monster/EnderCrystal.h"
@@ -34,8 +35,11 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     }
     if (hasCategory(ActorCategory::Player) || isTame()) {
         if (mLastHurtByMobTime != 0) {
-            auto hm = getLastHurtByMob();
-            mHurtByEntityMap[uid.rawID] = hm->getOrCreateUniqueID();
+            if (mLastHurtByMobId.get() != ActorUniqueID(-1)) {
+                auto hm = static_cast<Mob*>(mLevel->fetchEntity(mLastHurtByMobId,true));
+                if (hm != nullptr) {
+                    mHurtByEntityMap[uid.rawID] = hm->getOrCreateUniqueID();}
+            }
         }
     }
     origin(ads);
@@ -58,10 +62,9 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     ::ActorHurtResult,
     ActorDamageSource const& a1,
     float              a2,
-    bool               a3,
-    bool               a4
+    ::HurtParameters const& hurtParameters
 ) {
-    auto res  = origin(a1, a2, a3, a4);
+    auto res  = origin(a1, a2, hurtParameters);
     isCrystal = true;
     auto& executor = ll::thread::ThreadPoolExecutor::getDefault();
     auto callback = executor.executeAfter(
@@ -72,16 +75,16 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     );
     return res;
 }
-
+using DeathMessageResult = std::pair<std::string, std::vector<std::string>>;
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
     ActorDamageHook,
     HookPriority::Lowest,
     ActorDamageSource,
-    &ActorDamageSource::$getDeathMessage,
+    &ActorDamageSource::getDeathMessage,
     DeathMessageResult,
-    std::string a1,
-    Actor*      a2
+    std::string const& a1,
+    Actor*             a2
 ) {
     auto originl = origin(a1, a2);
     auto res     = translateDeathMessage(originl, a1, a2, this);

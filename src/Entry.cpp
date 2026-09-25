@@ -36,37 +36,31 @@ Entry& Entry::getInstance() {
 }
 
 bool Entry::load() {
-    isResourceI18nLoaded=false;
-    if (!ll::file_utils::readFile(getSelf().getLangDir() / u8"en_US.lang").has_value()) {
-        ll::file_utils::writeFile(getSelf().getLangDir() / u8"en_US.lang", en_US);
-    }
-    if (!ll::file_utils::readFile(getSelf().getLangDir() / u8"zh_CN.lang").has_value()) {
-        ll::file_utils::writeFile(getSelf().getLangDir() / u8"zh_CN.lang", zh_CN);
-    }
+
     mConfig.emplace();
     if (!ll::config::loadConfig(*mConfig, getSelf().getConfigDir() / u8"config.json")) {
         ll::config::saveConfig(*mConfig, getSelf().getConfigDir() / u8"config.json");
     }
 
-    if (getConfig().FileLog.Enabled) {
-        auto&                                     path = getConfig().FileLog.Path;
-        ll::Polymorphic<ll::io::PatternFormatter> polymorphicFormatter =
-            ll::makePolymorphic<ll::io::PatternFormatter>("[{3:.3%F %T.} {2}][{1}] {0}", false);
-        deathLogger->addSink(std::make_shared<ll::io::FileSink>(path, polymorphicFormatter));
-    }
+
+
+    return true;
+}
+
+bool Entry::enable() {
     if ((!getConfig().ServerSideTranslation.Enabled)&&ll::mod::ModManagerRegistry::getInstance().hasMod("ModAPI")) {
         loadResourcePack();
     }else {
         loadI18n();
 
     }
-    return true;
-}
-
-bool Entry::enable() {
-    if (!ll::mod::ModManagerRegistry::getInstance().hasMod("ModAPI")) {
-        getSelf().getLogger().warn(tr("plugin.deathmessages.modapi.warn"));
+    if (getConfig().FileLog.Enabled) {
+        auto&                                     path = getConfig().FileLog.Path;
+        ll::Polymorphic<ll::io::PatternFormatter> polymorphicFormatter =
+            ll::makePolymorphic<ll::io::PatternFormatter>("[{3:.3%F %T.} {2}][{1}] {0}");
+        deathLogger->addSink(std::make_shared<ll::io::FileSink>(path, polymorphicFormatter));
     }
+
     RegisterDamageDefinition();
     ListenEvents();
     return true;
@@ -76,7 +70,6 @@ bool Entry::disable() { return true; }
 
 bool Entry::unload() {
     mConfig.reset();
-    mI18n.reset();
     uninstallHooks();
     loggerRegistry.erase(MOD_NAME);
     loggerRegistry.erase("Death");
@@ -87,9 +80,7 @@ bool Entry::unload() {
 
 Config& Entry::getConfig() { return mConfig.value(); }
 
-gmlib::i18n::LangI18n& Entry::getI18n() {
-    return *mI18n;
-}
+
 
 void Entry::loadI18n() {
     const std::string custom_zh_CN = ll::file_utils::readFile(
@@ -103,16 +94,17 @@ void Entry::loadI18n() {
         )
     .value_or(en_US);
 
-    mI18n= std::make_unique<gmlib::i18n::LangI18n>(getSelf().getLangDir(), getConfig().ServerSideTranslation.Language);
-    mI18n->updateOrCreateLanguage("en_US", custom_en_US);
-    mI18n->updateOrCreateLanguage("zh_CN", custom_zh_CN);
-    mI18n->loadAllLanguages();
-    mI18n->setDefaultLanguage(getConfig().ServerSideTranslation.Language);
+    gmlib::I18nAPI::updateOrCreateLanguageFile(getSelf().getLangDir(), "en_US", en_US);
+    gmlib::I18nAPI::updateOrCreateLanguageFile(getSelf().getLangDir(), "zh_CN", zh_CN);
+
+    gmlib::I18nAPI::chooseLanguage(getConfig().ServerSideTranslation.Language);
 }
 
 
 
 void Entry::loadResourcePack() {
+    getSelf().getLogger().fatal("Client Side Translation is not impl");
+    return;
     if (
         ll::file_utils::readFile(getSelf().getLangDir() / u8"en_US.lang")!=
         ll::file_utils::readFile(getSelf().getModDir() / u8"resource/language_pack/texts/en_US.lang")
@@ -125,7 +117,6 @@ void Entry::loadResourcePack() {
     mResource->addLanguageFromPath("zh_CN",getSelf().getLangDir() / u8"zh_CN.lang");
     mResource->addLanguageFromPath("en_US",getSelf().getLangDir() / u8"en_US.lang");
     mResource->loadAllLanguages();
-    isResourceI18nLoaded=true;
 }
 
 
@@ -137,18 +128,6 @@ void Entry::loadResourcePack() {
 LL_REGISTER_MOD(DeathMessages::Entry, DeathMessages::Entry::getInstance());
 
 std::string tr(std::string const& key, std::vector<std::string> params) {
-    if (DeathMessages::Entry::getInstance().isResourceI18nLoaded) {
         return gmlib::I18nAPI::get(key, params);
-    }
-    auto& i18n = DeathMessages::Entry::getInstance().getI18n();
-    logger->info(DeathMessages::Entry::getInstance().isResourceI18nLoaded ? "ResourceI18nLoaded" : "LangI18nLoaded");
-    if (params.size() > 1)
-        params.at(1) = gmlib::I18nAPI::get(
-            params.at(1),
-            {},
-            DeathMessages::Entry::getInstance().getConfig().ServerSideTranslation.Language
-        );
-    return i18n.get(key, params);
-    return key;
 }
 

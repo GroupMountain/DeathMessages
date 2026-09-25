@@ -15,23 +15,25 @@ Better Death Messages on MCBE
  `ModAPI`
 
 Loading *ModAPI* enables client-side translation.
-That allows players to freely switch languages on their own.
 
 ## Death Messages Translation
 
-### Resource Pack Translation
-By default, this plugin uses resource packs for translation to ensure perfect compatibility with various addons. <br> 
-<br>(The plugin automatically builds the resource pack and sends it to players upon joining. Using resource pack-based translation is recommended.)
->[!IMPORTANT]
->If you wnt to use Resource Pack Translation<br>
->This requires ModAPI to be enabled.<br>
->You can configure language for console in `server.properties` like `language=en_US`
 ### Server-Side Translation
-
+By default, this plugin uses `Server-Side Translation` <br>
 If you prefer not to use resource packs, you can enable server-side translation in the configuration file.<br> This way, all translations are handled entirely on the server without requiring any client-side resource packs.
 
 >[!IMPORTANT]
 >You can configure language for Server-Side Translation in `./plugins/DeathMessages/config/config.json` like `Language=en_US`
+
+
+### Resource Pack Translation
+
+>[!IMPORTANT]
+> 
+> If you want to use Resource Pack Translation<br>
+> This requires ModAPI to be enabled.<br>
+> You can configure language for console in `server.properties` like `language=en_US`
+
 #### For issues, please report them via GitHub Issues!!!
 #### Pull Requests are also welcome!
 

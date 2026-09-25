@@ -17,7 +17,7 @@ struct Config {
     } FileLog;
 
     struct serverSideTranslation {
-        bool        Enabled  = false;
+        bool        Enabled  = true;
         std::string Language = "zh_CN";
     } ServerSideTranslation;
 };

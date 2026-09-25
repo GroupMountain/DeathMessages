@@ -86,13 +86,11 @@ DeathMessageResult makeDeathMessage(
             ll::utils::string_utils::replaceAll(res.first, ".player", "");
         }
 
-        if (!DeathMessages::Entry::getInstance().isResourceI18nLoaded) {
             auto translatedMessage=tr(res.first, res.second);
             res.first = translatedMessage;
             res.second = {};
 
 
-        }
         auto& config   = DeathMessages::Entry::getInstance().getConfig();
 
         if (config.ConsoleLog.DeathMessage) {

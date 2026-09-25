@@ -7,10 +7,10 @@ if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
-add_requires("levilamina-lib 26.20.0",{configs = {target_type = "server"}})
+add_requires("levilamina 26.51.5",{configs = {target_type = "server"}})
 add_requires("levibuildscript")
-add_requires("gmlib 26.20.0")
-add_requires("modapi 26.20.0")
+add_requires("gmlib 26.51.0")
+add_requires("modapi 26.51.0")
 
 target("DeathMessages") -- Change this to your mod name.
     add_rules("@levibuildscript/linkrule")
@@ -35,7 +35,7 @@ target("DeathMessages") -- Change this to your mod name.
         "_HAS_CXX23=1"
     )
     set_toolchains("clang-cl")
-    add_packages("levilamina-lib","gmlib","modapi")
+    add_packages("levilamina","gmlib","modapi")
     set_exceptions("none") -- To avoid conflicts with /EHa.
     set_kind("shared")
     set_languages("c++23")
