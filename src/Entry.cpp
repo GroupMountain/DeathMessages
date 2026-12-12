@@ -58,7 +58,7 @@ bool Entry::enable() {
         auto&                                     path = getConfig().FileLog.Path;
         ll::Polymorphic<ll::io::PatternFormatter> polymorphicFormatter =
             ll::makePolymorphic<ll::io::PatternFormatter>("[{3:.3%F %T.} {2}][{1}] {0}");
-        deathLogger->addSink(std::make_shared<ll::io::FileSink>(path, polymorphicFormatter));
+        deathLogger->setSink("death_log",std::make_shared<ll::io::FileSink>(path, polymorphicFormatter));
     }
 
     RegisterDamageDefinition();

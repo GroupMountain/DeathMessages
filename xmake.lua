@@ -2,15 +2,16 @@ add_rules("mode.debug", "mode.release", "mode.releasedbg")
 
 add_repositories("liteldev-repo https://github.com/LiteLDev/xmake-repo.git")
 add_repositories("groupmountain-repo https://github.com/GroupMountain/xmake-repo.git")
+add_repositories("miracleforest-repo https://github.com/MiracleForest/xmake-repo.git")
+
 
 if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
-add_requires("levilamina 26.51.5",{configs = {target_type = "server"}})
+add_requires("levilamina 26.60.5",{configs = {target_type = "server"}})
 add_requires("levibuildscript")
-add_requires("gmlib 26.51.0")
-add_requires("modapi 26.51.0")
+add_requires("gmlib 26.60.0")
 
 target("DeathMessages") -- Change this to your mod name.
     add_rules("@levibuildscript/linkrule")

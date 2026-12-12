@@ -18,7 +18,7 @@
 #include <chrono>
 
 
-
+using namespace ll::memory_literals;
 
 LL_AUTO_TYPE_INSTANCE_HOOK(
     MobDieHook,
@@ -58,7 +58,13 @@ LL_AUTO_TYPE_INSTANCE_HOOK(
     CryatslHurtHook,
     HookPriority::Normal,
     EnderCrystal,
-    &EnderCrystal::$_hurt,
+    //&EnderCrystal::$_hurt,
+    "41 57 41 56 56 57 55 53 48 83 EC 48 0F 29 74 24 "
+    "30 0F 28 F3 4C 89 C3 48 89 D6 48 89 CF 4C 8B B1 "
+    "00 02 00 00 49 8B 06 48 8B 80 B0 0A 00 00 4C 89 "
+    "F1 FF 15 ?? ?? ?? ?? 49 89 C7 48 8B 8F 00 02 00 "
+    "00 48 8B 01 48 8B 80 E8 09 00 00 FF 15 ?? ?? ?? "
+    "?? 84 C0 74 ??"_sig,
     ::ActorHurtResult,
     ActorDamageSource const& a1,
     float              a2,
